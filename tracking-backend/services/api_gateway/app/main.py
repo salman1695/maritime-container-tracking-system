@@ -1,4 +1,4 @@
-from __future__ import annotations
+﻿from __future__ import annotations
 
 import os
 from pathlib import Path
@@ -12,6 +12,7 @@ if str(BACKEND_ROOT) not in sys.path:
     sys.path.insert(0, str(BACKEND_ROOT))
 
 from shared.constants import build_health_payload  # noqa: E402
+from app.routes.history_alerts import router as history_alerts_router  # noqa: E402
 
 SERVICE_NAME = os.getenv("SERVICE_NAME", "api_gateway")
 APP_ENV = os.getenv("APP_ENV", "development")
@@ -27,3 +28,6 @@ async def health_check() -> dict:
         app_env=APP_ENV,
         dependencies={},
     )
+
+
+app.include_router(history_alerts_router)
