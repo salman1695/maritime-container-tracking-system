@@ -27,6 +27,10 @@ class Settings(BaseSettings):
         default="redis://localhost:6379/0",
         alias="REDIS_URL",
     )
+    audit_service_url: str = Field(
+        default="http://127.0.0.1:8001",
+        alias="AUDIT_SERVICE_URL",
+    )
     cache_ttl_seconds: int = Field(default=900, ge=30, le=86400)
 
 

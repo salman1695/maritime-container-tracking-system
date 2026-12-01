@@ -26,7 +26,7 @@ class Settings(BaseSettings):
     alerts_cache_ttl_seconds: int = 120
 
     safecube_webhook_secret: str = ""
-    audit_service_url: str = "http://localhost:8002"
+    audit_service_url: str = "http://127.0.0.1:8001"
     audit_logging_enabled: bool = True
 
 

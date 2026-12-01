@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import asyncio
 from contextlib import asynccontextmanager
 
 import redis.asyncio as aioredis
@@ -98,17 +99,26 @@ async def system_health(db: AsyncSession = Depends(get_db)) -> dict:
         "api_gateway": "http://127.0.0.1:8000/health",
         "shipment_service": "http://127.0.0.1:8002/health",
         "vessel_service": "http://127.0.0.1:8003/health",
-        "history_alert_service": "http://127.0.0.1:8004/health",
+        "history_alert_service": "http://127.0.0.1:8005/health",
     }
 
-    microservices_status: dict[str, str] = {}
-    async with httpx.AsyncClient(timeout=2.0) as client:
-        for name, url in service_endpoints.items():
-            try:
-                resp = await client.get(url)
-                microservices_status[name] = "up" if resp.status_code == 200 else "down"
-            except Exception:
-                microservices_status[name] = "down"
+    async def _check_service(
+        client: httpx.AsyncClient, name: str, url: str
+    ) -> tuple[str, str]:
+        try:
+            resp = await client.get(url)
+            return name, ("up" if resp.status_code == 200 else "down")
+        except Exception:
+            return name, "down"
+
+    async with httpx.AsyncClient(timeout=0.8) as client:
+        results = await asyncio.gather(
+            *[
+                _check_service(client, name, url)
+                for name, url in service_endpoints.items()
+            ]
+        )
+    microservices_status = dict(results)
 
     return {
         "audit_health_service": base_health,

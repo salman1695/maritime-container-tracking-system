@@ -21,18 +21,16 @@ async def _emit_audit_event(payload: SafeCubeWebhookPayload, alerts_count: int) 
     try:
         async with httpx.AsyncClient(timeout=5.0) as client:
             await client.post(
-                f"{settings.audit_service_url.rstrip('/')}/api/v1/audit/logs",
+                f"{settings.audit_service_url.rstrip('/')}/api/v1/audit-logs",
                 json={
-                    "service": settings.service_name,
+                    "service_name": settings.service_name,
                     "action": "safecube_webhook_processed",
-                    "entity_type": payload.reference_type,
-                    "entity_id": payload.reference_number,
-                    "metadata": {
-                        "tenant_id": payload.tenant_id,
-                        "milestone": payload.current_milestone,
-                        "eta": payload.eta.isoformat() if payload.eta else None,
-                        "alerts_generated": alerts_count,
-                    },
+                    "reference_value": payload.reference_number,
+                    "status_code": 200,
+                    "details": (
+                        f"tenant={payload.tenant_id}; type={payload.reference_type}; "
+                        f"milestone={payload.current_milestone}; alerts={alerts_count}"
+                    ),
                 },
             )
     except Exception:
